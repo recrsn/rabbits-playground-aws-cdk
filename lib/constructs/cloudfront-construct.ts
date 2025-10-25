@@ -12,6 +12,7 @@ export interface CloudFrontConstructProps {
   domainName?: string;
   certificateArn?: string;
   environment: string;
+  costCenter?: string;
 }
 
 export class CloudFrontConstruct extends Construct {
@@ -181,6 +182,15 @@ export class CloudFrontConstruct extends Construct {
       },
       errorResponses: errorResponses,
     });
+
+    // Add tags to CloudFront distribution
+    cdk.Tags.of(this.distribution).add('Name', `${props.environment}-cloudfront`);
+    cdk.Tags.of(this.distribution).add('Environment', props.environment);
+    cdk.Tags.of(this.distribution).add('ManagedBy', 'Terraform');
+    cdk.Tags.of(this.distribution).add('Service', 'CDN');
+    if (props.costCenter) {
+      cdk.Tags.of(this.distribution).add('CostCenter', props.costCenter);
+    }
 
     // Outputs
     new cdk.CfnOutput(this, 'DistributionId', {

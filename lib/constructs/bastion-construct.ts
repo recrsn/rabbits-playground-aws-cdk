@@ -35,6 +35,48 @@ export class BastionConstruct extends Construct {
       );
     });
 
+    // Add HTTP ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(80),
+      'HTTP'
+    );
+
+    // Add HTTPS ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(443),
+      'HTTPS'
+    );
+
+    // Add MySQL/Aurora ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(3306),
+      'MySQL/Aurora'
+    );
+
+    // Add PostgreSQL ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(5432),
+      'PostgreSQL'
+    );
+
+    // Add Redis ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(6379),
+      'Redis'
+    );
+
+    // Add custom app port ingress
+    this.securityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(8080),
+      'Custom app port'
+    );
+
     // Create IAM role for bastion with SSM support
     const bastionRole = new iam.Role(this, 'BastionRole', {
       assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
@@ -77,6 +119,10 @@ export class BastionConstruct extends Construct {
       ],
       requireImdsv2: true,
     });
+
+    // Enable instance metadata tags
+    const cfnInstance = this.instance.node.defaultChild as ec2.CfnInstance;
+    cfnInstance.addPropertyOverride('MetadataOptions.InstanceMetadataTags', 'enabled');
 
     // Allocate and associate Elastic IP
     this.elasticIp = new ec2.CfnEIP(this, 'BastionEIP', {

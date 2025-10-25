@@ -31,11 +31,19 @@ export interface EnvironmentConfig {
 
   // CloudFront Configuration
   cloudfrontPriceClass: string;
+  costCenter?: string;
 
   // Route53 Configuration
   domainName: string;
   createHostedZone: boolean;
   hostedZoneId?: string;
+
+  // RDS Configuration
+  rdsInstanceClass: string;
+  rdsAllocatedStorage: number;
+  rdsMaxAllocatedStorage: number;
+  rdsDatabaseName: string;
+  rdsMasterUsername: string;
 
   // Tags
   tags: { [key: string]: string };
@@ -72,10 +80,18 @@ export const devConfig: EnvironmentConfig = {
 
   // CloudFront
   cloudfrontPriceClass: 'PriceClass_100',
+  costCenter: 'engineering',
 
   // Route53
   domainName: 'dev.example.com',
   createHostedZone: false,
+
+  // RDS
+  rdsInstanceClass: 'db.t3.micro',
+  rdsAllocatedStorage: 20,
+  rdsMaxAllocatedStorage: 100,
+  rdsDatabaseName: 'mydb',
+  rdsMasterUsername: 'admin',
 
   tags: {
     ManagedBy: 'AWS CDK',
@@ -114,10 +130,18 @@ export const prodConfig: EnvironmentConfig = {
 
   // CloudFront
   cloudfrontPriceClass: 'PriceClass_100',
+  costCenter: 'engineering',
 
   // Route53
   domainName: 'example.com',
   createHostedZone: false,
+
+  // RDS
+  rdsInstanceClass: 'db.t3.micro',
+  rdsAllocatedStorage: 20,
+  rdsMaxAllocatedStorage: 100,
+  rdsDatabaseName: 'mydb',
+  rdsMasterUsername: 'admin',
 
   tags: {
     ManagedBy: 'AWS CDK',

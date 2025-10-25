@@ -7,6 +7,7 @@ import { BastionConstruct } from '../constructs/bastion-construct';
 import { S3Construct } from '../constructs/s3-construct';
 import { CloudFrontConstruct } from '../constructs/cloudfront-construct';
 import { Route53Construct } from '../constructs/route53-construct';
+import { RdsConstruct } from '../constructs/rds-construct';
 
 export interface InfrastructureStackProps extends cdk.StackProps {
   config: EnvironmentConfig;
@@ -34,6 +35,7 @@ export class InfrastructureStack extends cdk.Stack {
     // 2. Create EKS Cluster
     const eksConstruct = new EksConstruct(this, 'Eks', {
       vpc: vpcConstruct.vpc,
+      vpcCidr: config.vpcCidr,
       clusterName: config.clusterName,
       kubernetesVersion: config.kubernetesVersion,
       nodeInstanceTypes: config.nodeInstanceTypes,
@@ -79,9 +81,21 @@ export class InfrastructureStack extends cdk.Stack {
       priceClass: config.cloudfrontPriceClass,
       domainName: config.domainName,
       environment: config.environment,
+      costCenter: config.costCenter,
     });
 
-    // 6. Create Route53 DNS Records
+    // 6. Create RDS Database
+    const rdsConstruct = new RdsConstruct(this, 'Rds', {
+      vpc: vpcConstruct.vpc,
+      instanceClass: config.rdsInstanceClass,
+      allocatedStorage: config.rdsAllocatedStorage,
+      maxAllocatedStorage: config.rdsMaxAllocatedStorage,
+      databaseName: config.rdsDatabaseName,
+      masterUsername: config.rdsMasterUsername,
+      environment: config.environment,
+    });
+
+    // 7. Create Route53 DNS Records
     const route53Construct = new Route53Construct(this, 'Route53', {
       domainName: config.domainName,
       createHostedZone: config.createHostedZone,
