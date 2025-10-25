@@ -53,6 +53,23 @@ export class VpcConstruct extends Construct {
     this.publicSubnets = this.vpc.publicSubnets;
     this.privateSubnets = this.vpc.privateSubnets;
 
+    // Create default security group with allow all inbound
+    const defaultSecurityGroup = new ec2.SecurityGroup(this, 'DefaultSecurityGroup', {
+      vpc: this.vpc,
+      description: 'Default security group with allow all inbound',
+      allowAllOutbound: true,
+      securityGroupName: `${props.environment}-default-sg`,
+    });
+
+    // Add allow all inbound rule
+    defaultSecurityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.allTraffic(),
+      'Allow all inbound'
+    );
+
+    cdk.Tags.of(defaultSecurityGroup).add('Name', `${props.environment}-default-sg`);
+
     // Outputs
     new cdk.CfnOutput(this, 'VpcId', {
       value: this.vpc.vpcId,

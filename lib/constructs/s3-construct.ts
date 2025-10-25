@@ -59,8 +59,12 @@ export class S3Construct extends Construct {
     // Create static content bucket
     this.staticBucket = new s3.Bucket(this, 'StaticBucket', {
       bucketName: props.staticBucketName,
-      encryption: s3.BucketEncryption.S3_MANAGED,
-      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      blockPublicAccess: new s3.BlockPublicAccess({
+        blockPublicAcls: false,
+        blockPublicPolicy: false,
+        ignorePublicAcls: false,
+        restrictPublicBuckets: false,
+      }),
       versioned: props.enableVersioning,
       cors: staticBucketCors,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
@@ -73,7 +77,6 @@ export class S3Construct extends Construct {
     // Create user content bucket
     this.userBucket = new s3.Bucket(this, 'UserBucket', {
       bucketName: props.userBucketName,
-      encryption: s3.BucketEncryption.S3_MANAGED,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       versioned: props.enableVersioning,
       cors: userBucketCors,

@@ -7,6 +7,7 @@ import { Construct } from 'constructs';
 
 export interface EksConstructProps {
   vpc: ec2.IVpc;
+  vpcCidr: string;
   clusterName: string;
   kubernetesVersion: string;
   nodeInstanceTypes: string[];
@@ -22,9 +23,40 @@ export interface EksConstructProps {
 export class EksConstruct extends Construct {
   public readonly cluster: eks.Cluster;
   public readonly nodeGroup: eks.Nodegroup;
+  public readonly nodeSecurityGroup: ec2.SecurityGroup;
 
   constructor(scope: Construct, id: string, props: EksConstructProps) {
     super(scope, id);
+
+    // Create node security group
+    this.nodeSecurityGroup = new ec2.SecurityGroup(this, 'NodeSecurityGroup', {
+      vpc: props.vpc,
+      description: 'Security group for EKS nodes',
+      allowAllOutbound: true,
+    });
+
+    // Add Kubelet API ingress
+    this.nodeSecurityGroup.addIngressRule(
+      ec2.Peer.ipv4(props.vpcCidr),
+      ec2.Port.tcp(10251),
+      'Kubelet API'
+    );
+
+    // Add SSH access ingress
+    this.nodeSecurityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcp(22),
+      'SSH access'
+    );
+
+    // Add NodePort services ingress
+    this.nodeSecurityGroup.addIngressRule(
+      ec2.Peer.anyIpv4(),
+      ec2.Port.tcpRange(30000, 32767),
+      'NodePort services'
+    );
+
+    cdk.Tags.of(this.nodeSecurityGroup).add('Name', `${props.clusterName}-node-sg`);
 
     // Create CloudWatch log group
     const logGroup = new logs.LogGroup(this, 'ClusterLogGroup', {
