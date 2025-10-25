@@ -1,20 +1,33 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
-import { RabbitsPlaygroundAwsCdkStack } from '../lib/rabbits-playground-aws-cdk-stack';
+import { InfrastructureStack } from '../lib/stacks/infrastructure-stack';
+import { getConfig } from '../config/environment';
 
 const app = new cdk.App();
-new RabbitsPlaygroundAwsCdkStack(app, 'RabbitsPlaygroundAwsCdkStack', {
-  /* If you don't specify 'env', this stack will be environment-agnostic.
-   * Account/Region-dependent features and context lookups will not work,
-   * but a single synthesized template can be deployed anywhere. */
 
-  /* Uncomment the next line to specialize this stack for the AWS Account
-   * and Region that are implied by the current CLI configuration. */
-  // env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION },
+// Get environment from context or default to 'dev'
+const environment = app.node.tryGetContext('environment') || 'dev';
 
-  /* Uncomment the next line if you know exactly what Account and Region you
-   * want to deploy the stack to. */
-  // env: { account: '123456789012', region: 'us-east-1' },
+if (environment !== 'dev' && environment !== 'prod') {
+  throw new Error('Environment must be either "dev" or "prod"');
+}
 
-  /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
+// Get configuration for the specified environment
+const config = getConfig(environment);
+
+// Get AWS account and region from environment variables or CDK context
+const account = process.env.CDK_DEFAULT_ACCOUNT || process.env.AWS_ACCOUNT_ID;
+const region = config.region;
+
+// Create the infrastructure stack
+new InfrastructureStack(app, `RabbitsPlayground-${environment}`, {
+  env: {
+    account: account,
+    region: region,
+  },
+  config: config,
+  description: `Rabbits Playground infrastructure for ${environment} environment`,
+  stackName: `rabbits-playground-${environment}`,
 });
+
+app.synth();
